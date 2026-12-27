@@ -7,6 +7,7 @@ import {
   FREE_SHIPPING_THRESHOLD_PAISE,
   SHIPPING_PAISE,
 } from "@/lib/constants"
+import { allowsPurchaseQty, stockLimitMessage, type FulfillmentType } from "@/lib/inventory"
 import { assertRazorpayConfigured, createRazorpayOrder, getRazorpayKeyId } from "@/lib/razorpay"
 
 const checkoutSchema = z.object({
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     const variantIds = items.map((i) => i.variantId)
     const { data: variants, error: variantError } = await admin
       .from("product_variants")
-      .select(`id, sku, options, price_paise, products ( slug, name, production_time_label )`)
+      .select(`id, sku, options, price_paise, stock_qty, products ( slug, name, production_time_label, fulfillment_type )`)
       .in("id", variantIds)
       .eq("is_active", true)
 
@@ -64,7 +65,21 @@ export async function POST(request: Request) {
       if (!variant) {
         return NextResponse.json({ error: "Product no longer available" }, { status: 400 })
       }
-      const product = variant.products as { slug: string; name: string; production_time_label: string | null } | null
+      const product = variant.products as {
+        slug: string
+        name: string
+        production_time_label: string | null
+        fulfillment_type: FulfillmentType
+      } | null
+      const fulfillment = product?.fulfillment_type ?? "made_to_order"
+      const stockQty = variant.stock_qty ?? 0
+      const productName = product?.name ?? item.name
+      if (!allowsPurchaseQty(fulfillment, stockQty, item.qty)) {
+        return NextResponse.json(
+          { error: stockLimitMessage(fulfillment, stockQty, productName) },
+          { status: 400 }
+        )
+      }
       const unitPrice = variant.price_paise
       const lineTotal = unitPrice * item.qty
       subtotalPaise += lineTotal

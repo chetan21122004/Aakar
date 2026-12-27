@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { getOrCreateCart, loadCartItems, syncCartItems } from "@/lib/cart-server"
+import { getOrCreateCart, loadCartItems, syncCartItems, validateCartItems } from "@/lib/cart-server"
 import { tryCreateAdminClient } from "@/lib/supabase/admin"
 import type { CartItem } from "@/contexts/cart-context"
 
@@ -33,7 +33,11 @@ export async function PUT(request: Request) {
     const { data: { user } } = await supabase.auth.getUser()
 
     const cartId = await getOrCreateCart(user?.id, guestToken)
-    await syncCartItems(cartId, body.items ?? [])
+    const validated = await validateCartItems(body.items ?? [])
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 })
+    }
+    await syncCartItems(cartId, validated.items)
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error("PUT /api/cart", error)

@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin"
+import { allowsPurchaseQty, stockLimitMessage, type FulfillmentType } from "@/lib/inventory"
 import type { CartItem } from "@/contexts/cart-context"
 
 export async function getOrCreateCart(userId?: string | null, guestToken?: string | null) {
@@ -82,6 +83,45 @@ export async function loadCartItems(cartId: string): Promise<CartItem[]> {
       } satisfies CartItem
     })
     .filter(Boolean) as CartItem[]
+}
+
+type VariantStockRow = {
+  id: string
+  stock_qty: number
+  products: { name: string; fulfillment_type: FulfillmentType } | null
+}
+
+export async function validateCartItems(
+  items: CartItem[]
+): Promise<{ ok: true; items: CartItem[] } | { ok: false; error: string }> {
+  if (!items.length) return { ok: true, items: [] }
+
+  const admin = createAdminClient()
+  const variantIds = [...new Set(items.map((item) => item.variantId).filter(Boolean))]
+  const { data: variants, error } = await admin
+    .from("product_variants")
+    .select("id, stock_qty, products ( name, fulfillment_type )")
+    .in("id", variantIds)
+    .eq("is_active", true)
+
+  if (error) return { ok: false, error: "Could not validate cart" }
+
+  const byId = new Map((variants as VariantStockRow[] | null)?.map((row) => [row.id, row]) ?? [])
+  const normalized: CartItem[] = []
+
+  for (const item of items) {
+    const variant = byId.get(item.variantId)
+    if (!variant) return { ok: false, error: "A product in your cart is no longer available." }
+    const fulfillment = variant.products?.fulfillment_type ?? "made_to_order"
+    const name = variant.products?.name ?? item.name
+    const qty = Math.max(1, Math.floor(item.qty))
+    if (!allowsPurchaseQty(fulfillment, variant.stock_qty, qty)) {
+      return { ok: false, error: stockLimitMessage(fulfillment, variant.stock_qty, name) }
+    }
+    normalized.push({ ...item, qty, name })
+  }
+
+  return { ok: true, items: normalized }
 }
 
 export async function syncCartItems(cartId: string, items: CartItem[]) {

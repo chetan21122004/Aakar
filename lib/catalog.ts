@@ -6,7 +6,6 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { formatStartingPrice } from "@/lib/format"
 import { normalizeStoredImagePath } from "@/lib/media"
 import { expandProductImages, type CatalogProduct, type ProductVariant } from "@/lib/products"
-import { getProductDetails } from "@/lib/product-details"
 
 type DbProduct = {
   id: string
@@ -60,7 +59,6 @@ function mapProduct(row: DbProduct): CatalogProduct {
     .map((img) => normalizeStoredImagePath(img.path))
   const images = expandProductImages(row.slug, storedImages)
   const cover = images[0] ?? "/placeholder.svg"
-  const fallback = getProductDetails(row)
   const basePricePaise = variants.length
     ? Math.min(...variants.map((v) => v.pricePaise))
     : 0
@@ -86,11 +84,11 @@ function mapProduct(row: DbProduct): CatalogProduct {
     categorySlug: row.categories?.slug ?? "",
     price: formatStartingPrice(basePricePaise),
     image: cover,
-    description: row.short_description?.trim() || fallback?.description || "",
-    longDescription: row.long_description?.trim() || fallback?.longDescription,
-    materials: row.materials?.length ? row.materials : fallback?.materials,
-    dimensions: row.dimensions_label?.trim() || fallback?.dimensions,
-    specs: row.specs?.length ? row.specs : fallback?.specs,
+    description: row.short_description?.trim() || "",
+    longDescription: row.long_description?.trim() || row.short_description?.trim() || "",
+    materials: row.materials?.length ? row.materials : [],
+    dimensions: row.dimensions_label?.trim() || "",
+    specs: row.specs?.length ? row.specs : [],
     finishOptions: finishes,
     productionTime: row.production_time_label ?? undefined,
     basePricePaise,
