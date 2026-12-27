@@ -1,11 +1,12 @@
 import fs from "fs"
 import path from "path"
+import { unstable_noStore as noStore } from "next/cache"
 import { createStaticClient } from "@/lib/supabase/static"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { formatStartingPrice } from "@/lib/format"
+import { normalizeStoredImagePath } from "@/lib/media"
 import { expandProductImages, type CatalogProduct, type ProductVariant } from "@/lib/products"
 import { getProductDetails } from "@/lib/product-details"
-import { alignPdfCatalog, pdfMembership } from "@/lib/pdf-catalog"
 
 type DbProduct = {
   id: string
@@ -54,13 +55,28 @@ function mapProduct(row: DbProduct): CatalogProduct {
     ),
   ]
 
-  const images = [...(row.product_images ?? [])]
+  const storedImages = [...(row.product_images ?? [])]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((img) => img.path)
-
+    .map((img) => normalizeStoredImagePath(img.path))
+  const images = expandProductImages(row.slug, storedImages)
+  const cover = images[0] ?? "/placeholder.svg"
+  const fallback = getProductDetails(row)
   const basePricePaise = variants.length
     ? Math.min(...variants.map((v) => v.pricePaise))
     : 0
+  const finishes = finishOptions.length ? finishOptions : ["Natural Oil"]
+  const resolvedVariants =
+    variants.length > 0
+      ? variants
+      : [
+          {
+            id: `fallback:${row.id}`,
+            sku: `AKR-${row.slug}`,
+            options: { finish: finishes[0] },
+            pricePaise: basePricePaise,
+            stockQty: 0,
+          },
+        ]
 
   return {
     id: row.id,
@@ -69,26 +85,23 @@ function mapProduct(row: DbProduct): CatalogProduct {
     category: row.categories?.name ?? "",
     categorySlug: row.categories?.slug ?? "",
     price: formatStartingPrice(basePricePaise),
-    image: expandProductImages(row.slug, images)[0] ?? "/catalog/hampi-rift-console.webp",
-    description: row.short_description ?? "",
-    longDescription: row.long_description ?? undefined,
-    materials: row.materials ?? undefined,
-    dimensions: row.dimensions_label ?? undefined,
-    specs: row.specs ?? undefined,
-    finishOptions: finishOptions.length ? finishOptions : ["Natural Oil"],
+    image: cover,
+    description: row.short_description?.trim() || fallback?.description || "",
+    longDescription: row.long_description?.trim() || fallback?.longDescription,
+    materials: row.materials?.length ? row.materials : fallback?.materials,
+    dimensions: row.dimensions_label?.trim() || fallback?.dimensions,
+    specs: row.specs?.length ? row.specs : fallback?.specs,
+    finishOptions: finishes,
     productionTime: row.production_time_label ?? undefined,
     basePricePaise,
-    images: expandProductImages(
-      row.slug,
-      images.length ? images : ["/catalog/hampi-rift-console.webp"]
-    ),
-    options: { finish: finishOptions.length ? finishOptions : ["Natural Oil"] },
-    variants,
-    ...getProductDetails(row),
+    images: images.length ? images : [cover],
+    options: { finish: finishes },
+    variants: resolvedVariants,
   }
 }
 
 export async function getCatalogProducts(): Promise<CatalogProduct[]> {
+  noStore()
   const supabase = createStaticClient()
   const { data, error } = await supabase
     .from("products")
@@ -100,7 +113,7 @@ export async function getCatalogProducts(): Promise<CatalogProduct[]> {
     return getCatalogProductsAdmin()
   }
 
-  return alignPdfCatalog((data as DbProduct[]).map(mapProduct))
+  return (data as DbProduct[]).map(mapProduct)
 }
 
 async function getCatalogProductsAdmin(): Promise<CatalogProduct[]> {
@@ -111,10 +124,10 @@ async function getCatalogProductsAdmin(): Promise<CatalogProduct[]> {
       .select(PRODUCT_SELECT)
       .eq("is_published", true)
       .order("name")
-    if (error || !data) return alignPdfCatalog([])
-    return alignPdfCatalog((data as DbProduct[]).map(mapProduct))
+    if (error || !data) return []
+    return (data as DbProduct[]).map(mapProduct)
   } catch {
-    return alignPdfCatalog([])
+    return []
   }
 }
 
@@ -140,6 +153,7 @@ export type DbCollection = {
 }
 
 export async function getCollectionsFromDb() {
+  noStore()
   const supabase = createStaticClient()
   const { data, error } = await supabase
     .from("collections")
@@ -166,7 +180,15 @@ export type CollectionMembership = {
 }
 
 export async function getPublishedCollectionMembership(): Promise<CollectionMembership[]> {
-  return pdfMembership
+  const collections = await getCollectionsFromDb()
+  return collections.map((collection) => ({
+    slug: collection.slug,
+    name: collection.name,
+    productSlugs: [...(collection.collection_products ?? [])]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((item) => item.products?.slug)
+      .filter((slug): slug is string => Boolean(slug)),
+  }))
 }
 
 const LOCAL_LOOKBOOKS: Record<string, { dir: string; name: string }> = {

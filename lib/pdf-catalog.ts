@@ -20,11 +20,13 @@ const dummyPricesINR: Record<string, number> = {
   "hampi-lounge-chairs": 36000,
 }
 
-const page = (collection: string, number: number) => {
+export function collectionLookbookPath(collection: "still-mandu" | "hampi-rift", number: number): string {
   const folder = collection === "still-mandu" ? "Still Mandu Collection" : "Hampi Collection"
   const prefix = collection === "still-mandu" ? folder : "Hampi rift Collection"
-  return `/collections/${encodeURIComponent(folder)}/${encodeURIComponent(`${prefix}_page-${String(number).padStart(4, "0")}.webp`)}`
+  return `/collections/${folder}/${prefix}_page-${String(number).padStart(4, "0")}.webp`
 }
+
+const page = (collection: "still-mandu" | "hampi-rift", number: number) => collectionLookbookPath(collection, number)
 
 // One entry per product in the supplied product-details PDF, in PDF order.
 export const pdfCatalog = [
@@ -44,19 +46,67 @@ export const pdfCatalog = [
   { slug: "hampi-rift-lounge-chairs", key: "hampi-lounge-chairs", name: "Hampi Rift Lounge Chairs (Pair)", collection: "hampi-rift", category: "Chairs", categorySlug: "chairs", image: page("hampi-rift", 13) },
 ]
 
-// Approved galleries: keep the existing cover first, followed by other views.
-const approvedGalleries: Record<string, string[]> = {
+// Approved galleries: primary lookbook page first, then alternate views.
+export const approvedProductGalleries: Record<string, string[]> = {
   "fluted-console": [1, 2, 3, 4].map((number) => page("hampi-rift", number)),
   "signature-dining-table": [5, 19, 25, 27].map((number) => page("still-mandu", number)),
   "dining-chair": [2, 7, 8, 28, 29].map((number) => page("still-mandu", number)),
   "coffee-table": [4, 6, 17, 20, 24].map((number) => page("still-mandu", number)),
   "still-mandu-console-unit": [11, 9, 16, 22, 26].map((number) => page("still-mandu", number)),
+  "still-mandu-bed": [
+    "/catalog/still-mandu-bed.webp",
+    page("still-mandu", 17),
+    page("still-mandu", 19),
+    page("still-mandu", 25),
+    page("still-mandu", 27),
+  ],
   "hampi-rift-coffee-table": [5, 6, 7, 8].map((number) => page("hampi-rift", number)),
+  "hampi-rift-side-table": [3, 2, 5, 6].map((number) => page("hampi-rift", number)),
+  "hampi-rift-dining-table": [4, 9, 10, 11, 12].map((number) => page("hampi-rift", number)),
   "hampi-rift-dining-chair": [9, 10, 11, 12].map((number) => page("hampi-rift", number)),
   "hampi-rift-lounge-chairs": [13, 14, 15, 16, 17, 18].map((number) => page("hampi-rift", number)),
   "rounded-edge-console": [29, 27, 28, 30].map((number) => page("hampi-rift", number)),
   "hampi-rift-l-shape-sofa": [23, 22, 24, 19, 20, 21, 25, 26].map((number) => page("hampi-rift", number)),
+  "hampi-rift-3-seater-sofa": [
+    "/catalog/hampi-rift-sofa.webp",
+    page("hampi-rift", 19),
+    page("hampi-rift", 20),
+    page("hampi-rift", 21),
+    page("hampi-rift", 22),
+    page("hampi-rift", 23),
+    page("hampi-rift", 24),
+  ],
+  "heritage-console": [
+    "/catalog/bishnupur-console.webp",
+    "/catalog/bishnupur-armchair.webp",
+    "/catalog/bishnupur-dining-table.webp",
+    "/catalog/bishnupur-bed.webp",
+  ],
+  "teak-platform-bed": [
+    "/catalog/bishnupur-bed.webp",
+    "/catalog/bishnupur-console.webp",
+    "/catalog/bishnupur-armchair.webp",
+    "/catalog/bishnupur-dining-table.webp",
+  ],
+  "storage-cabinet": [
+    "/catalog/bishnupur-console.webp",
+    "/catalog/bishnupur-dining-table.webp",
+    "/catalog/bishnupur-armchair.webp",
+    "/catalog/bishnupur-bed.webp",
+  ],
+  "lounge-sofa": [
+    "/catalog/fatehpur-sikri-sofa.webp",
+    "/catalog/fatehpur-sikri-armchair.webp",
+    "/catalog/fatehpur-sikri-media-unit.webp",
+  ],
+  "linear-wardrobe": [
+    "/catalog/fatehpur-sikri-media-unit.webp",
+    "/catalog/fatehpur-sikri-sofa.webp",
+    "/catalog/fatehpur-sikri-armchair.webp",
+  ],
 }
+
+const approvedGalleries = approvedProductGalleries
 
 export function alignPdfCatalog(existing: CatalogProduct[]): CatalogProduct[] {
   return pdfCatalog.map((entry) => {

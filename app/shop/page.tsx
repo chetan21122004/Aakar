@@ -12,15 +12,13 @@ export const metadata = {
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ collection?: string }>
+  searchParams: Promise<{ collection?: string; category?: string; q?: string }>
 }) {
-  const { collection } = await searchParams
-  const [catalog, membership] = await Promise.all([
+  const { collection, category, q } = await searchParams
+  const [products, membership] = await Promise.all([
     getCatalogProducts(),
     getPublishedCollectionMembership(),
   ])
-  const allowed = new Set(membership.flatMap((item) => item.productSlugs))
-  const products = catalog.filter((product) => allowed.has(product.slug))
 
   return (
     <main className="min-h-screen bg-background">
@@ -51,7 +49,13 @@ export default async function ShopPage({
             </div>
           </div>
 
-          <ShopGrid products={products} collections={membership} initialCollection={collection} />
+          <ShopGrid
+            products={products}
+            collections={membership}
+            initialCollection={collection}
+            initialCategory={category}
+            initialQuery={q}
+          />
         </div>
       </section>
 

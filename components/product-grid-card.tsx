@@ -18,7 +18,7 @@ type ProductGridCardProps = {
 export function ProductGridCard({ product, image }: ProductGridCardProps) {
   const { addItem } = useCart();
   const [wishlisted, setWishlisted] = useState(false);
-  const defaultVariant = getDefaultVariant(product);
+  const defaultVariant = getDefaultVariant(product) ?? product.variants[0];
   const href = `/products/${product.slug}`;
   const gallery = image ? [image] : product.images;
 

@@ -6,9 +6,9 @@ import { ProductCard } from "@/components/product-card"
 import { ProductPurchasePanel } from "@/components/product-purchase-panel"
 import { ProductDetailInfo } from "@/components/product-detail-info"
 import { ProductReviews } from "@/components/product-reviews"
-import { getCatalogProducts, getProductBySlugFromDb, getProductSlugs } from "@/lib/catalog"
+import { getCatalogProducts, getProductBySlugFromDb, getProductSlugs, getPublishedCollectionMembership } from "@/lib/catalog"
 import { getProductReviews } from "@/lib/product-reviews"
-import { getConceptForProduct } from "@/lib/concepts"
+import { getConceptBySlug, getConceptForProduct } from "@/lib/concepts"
 
 export async function generateStaticParams() {
   const slugs = await getProductSlugs()
@@ -30,10 +30,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const product = await getProductBySlugFromDb(slug)
   if (!product) notFound()
 
-  const allProducts = await getCatalogProducts()
-  const collection = getConceptForProduct(product.slug)
-  const collectionMates = collection
-    ? allProducts.filter((p) => collection.productSlugs.includes(p.slug) && p.id !== product.id)
+  const [allProducts, membership] = await Promise.all([
+    getCatalogProducts(),
+    getPublishedCollectionMembership(),
+  ])
+  const member = membership.find((item) => item.productSlugs.includes(product.slug))
+  const collection = member ? getConceptBySlug(member.slug) : getConceptForProduct(product.slug)
+  const memberSlugs = member?.productSlugs ?? collection?.productSlugs ?? []
+  const collectionMates = memberSlugs.length
+    ? allProducts.filter((p) => memberSlugs.includes(p.slug) && p.id !== product.id)
     : []
   const categoryMates = allProducts.filter(
     (p) => p.categorySlug === product.categorySlug && p.id !== product.id,

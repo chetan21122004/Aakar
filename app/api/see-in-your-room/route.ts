@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
 import { getProductBySlugFromDb } from "@/lib/catalog"
-import { catalogProducts } from "@/lib/products"
 import { isLocalhostHost, ROOM_PREVIEW_DAILY_LIMIT } from "@/lib/constants"
 import { AUTH_COOKIE, parseAuthCookie } from "@/lib/auth-session"
 import {
@@ -21,9 +20,7 @@ const ALLOWED_ROOM_TYPES = new Set(["image/jpeg", "image/png", "image/webp"])
 const MAX_ROOM_BYTES = 8 * 1024 * 1024
 
 async function resolveProduct(slug: string) {
-  const fromDb = await getProductBySlugFromDb(slug)
-  if (fromDb) return fromDb
-  return catalogProducts.find((product) => product.slug === slug) ?? null
+  return getProductBySlugFromDb(slug)
 }
 
 function errorStatus(message: string) {

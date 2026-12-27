@@ -100,15 +100,24 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
 
         {items.length > 0 && (
           <DrawerFooter className="border-t border-border">
-            <div className="flex justify-between mb-4">
-              <span className="font-sans text-sm text-muted-foreground">Subtotal</span>
-              <span className="type-price-sm text-base">{formatINR(subtotalPaise)}</span>
+            <div className="mb-4 space-y-1">
+              <div className="flex justify-between">
+                <span className="font-sans text-sm text-muted-foreground">Subtotal</span>
+                <span className="type-price-sm text-base">{formatINR(subtotalPaise)}</span>
+              </div>
+              <p className="font-sans text-xs text-muted-foreground">
+                Shipping and payment are calculated in checkout.
+              </p>
             </div>
-            <Link href="/cart" className="btn-secondary w-full text-center" onClick={() => onOpenChange(false)}>
-              View Cart
-            </Link>
             <Link href="/checkout" className="btn-primary w-full text-center" onClick={() => onOpenChange(false)}>
-              Checkout
+              Proceed to checkout
+            </Link>
+            <Link
+              href="/cart"
+              className="text-center font-sans text-sm text-muted-foreground hover:text-foreground"
+              onClick={() => onOpenChange(false)}
+            >
+              View full cart
             </Link>
           </DrawerFooter>
         )}

@@ -2,7 +2,7 @@ import { Header } from "@/components/header"
 import { FooterSection } from "@/components/sections/footer-section"
 import { CTASection } from "@/components/cta-section"
 import { CollectionsHub } from "@/components/collections-hub"
-import { getCatalogProducts } from "@/lib/catalog"
+import { getCatalogProducts, getPublishedCollectionMembership } from "@/lib/catalog"
 
 export const metadata = {
   title: "Collections | Aakar Woodcraft",
@@ -11,7 +11,10 @@ export const metadata = {
 }
 
 export default async function CollectionsPage() {
-  const products = await getCatalogProducts()
+  const [products, membership] = await Promise.all([
+    getCatalogProducts(),
+    getPublishedCollectionMembership(),
+  ])
 
   return (
     <main className="collections-page min-h-screen bg-background">
@@ -29,7 +32,7 @@ export default async function CollectionsPage() {
         </div>
       </section>
 
-      <CollectionsHub products={products} />
+      <CollectionsHub products={products} collections={membership} />
 
       <div className="hidden md:block">
         <CTASection

@@ -50,7 +50,7 @@ export function ShopByCategorySection({ products = newArrivalsFallback }: ShopBy
           {shopCategories.map((cat) => (
             <StaggerItem key={cat.slug} className="min-w-0">
               <Link
-                href="/shop"
+                href={`/shop?category=${encodeURIComponent(cat.slug)}`}
                 className="flex h-full min-w-0 items-center gap-2 overflow-hidden rounded-full border border-border/70 bg-card/60 py-2.5 pl-2 pr-2.5 transition-all duration-300 hover:border-primary/40 hover:bg-card md:gap-2.5 md:py-3 md:pl-2.5 md:pr-3"
               >
                 <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full md:h-10 md:w-10">

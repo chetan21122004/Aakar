@@ -2,7 +2,6 @@ import { Header } from "@/components/header"
 import { FooterSection } from "@/components/sections/footer-section"
 import { getCatalogProducts } from "@/lib/catalog"
 import { isLocalhostHost, ROOM_PREVIEW_DAILY_LIMIT } from "@/lib/constants"
-import { catalogProducts } from "@/lib/products"
 import { getRoomPreviewRemaining } from "@/lib/room-preview-quota"
 import { createClient } from "@/lib/supabase/server"
 import { cookies, headers } from "next/headers"
@@ -46,8 +45,7 @@ export default async function SeeInYourRoomPage({
         : localSession
           ? await getRoomPreviewRemaining(supabase, localSession.email).catch(() => ROOM_PREVIEW_DAILY_LIMIT)
           : 0
-  const dbProducts = await getCatalogProducts()
-  const products = toToolProducts(dbProducts.length ? dbProducts : catalogProducts)
+  const products = toToolProducts(await getCatalogProducts())
 
   return (
     <main className="min-h-screen bg-sand">

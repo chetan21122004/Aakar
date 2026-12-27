@@ -5,20 +5,27 @@ import Link from "next/link"
 import { ProductCard } from "@/components/product-card"
 import { conceptCollections } from "@/lib/concepts"
 import type { CatalogProduct } from "@/lib/products"
+import type { CollectionMembership } from "@/lib/catalog"
 
 type CollectionsHubProps = {
   products: CatalogProduct[]
+  collections?: CollectionMembership[]
 }
 
-export function CollectionsHub({ products }: CollectionsHubProps) {
-  const active = conceptCollections[0]
+export function CollectionsHub({ products, collections }: CollectionsHubProps) {
+  const displayCollections = conceptCollections.map((collection) => ({
+    ...collection,
+    productSlugs:
+      collections?.find((item) => item.slug === collection.slug)?.productSlugs ?? collection.productSlugs,
+  }))
+  const active = displayCollections[0]
   const productsInCollection = products.filter((product) => active.productSlugs.includes(product.slug))
 
   return (
     <>
       <section className="px-4 pb-8 md:px-10 md:pb-16 lg:px-16">
         <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden lg:hidden">
-          {conceptCollections.map((collection) => (
+          {displayCollections.map((collection) => (
             <Link
               key={collection.slug}
               href={`/collections/${collection.slug}`}
@@ -43,7 +50,7 @@ export function CollectionsHub({ products }: CollectionsHubProps) {
         </div>
 
         <div className="mx-auto hidden max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-4">
-          {conceptCollections.map((collection) => (
+          {displayCollections.map((collection) => (
             <Link
               key={collection.slug}
               href={`/collections/${collection.slug}`}

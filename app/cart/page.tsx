@@ -105,11 +105,11 @@ export default function CartPage() {
                       <span className="tabular-nums">{formatINR(totalPaise)}</span>
                     </div>
                   </div>
-                  <Link href="/checkout" className="btn-primary w-full text-center mt-6 block">
-                    Proceed to Checkout
+                  <Link href="/checkout" className="btn-primary mt-6 block w-full text-center">
+                    Proceed to checkout
                   </Link>
-                  <p className="font-sans text-xs text-muted-foreground text-center mt-4">
-                    Free shipping on orders over ₹1,00,000
+                  <p className="mt-4 text-center font-sans text-xs text-muted-foreground">
+                    Address and payment on the next steps. Free shipping on orders over ₹1,00,000.
                   </p>
                 </div>
               </div>
