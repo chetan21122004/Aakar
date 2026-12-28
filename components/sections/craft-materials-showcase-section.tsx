@@ -7,6 +7,8 @@ import {
   useReducedMotion,
   type Variants,
 } from "framer-motion";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -18,13 +20,6 @@ const tileVariants: Variants = {
     transition: { duration: 0.75, delay: 0.06 + i * 0.07, ease },
   }),
 };
-
-const images = {
-  plank: "/images/craft/woodstack.jpg",
-  fluted: "/images/craft/detail.jpg",
-  leg: "/images/craft/chair.jpg",
-  featured: "/images/craft/featured.jpg",
-} as const;
 
 function Tile({
   src,
@@ -55,7 +50,7 @@ function Tile({
       className={`group relative overflow-hidden rounded-[1.75rem] md:rounded-[2rem] ${className ?? ""}`}
     >
       <Image
-        src={src}
+        src={resolveProductImageSrc(src)}
         alt={alt}
         fill
         sizes={sizes}
@@ -67,7 +62,14 @@ function Tile({
 }
 
 export function CraftMaterialsShowcaseSection() {
+  const { craft_showcase } = useHomeContent();
   const reduceMotion = useReducedMotion();
+  const images = {
+    plank: craft_showcase.tile_plank_src,
+    fluted: craft_showcase.tile_fluted_src,
+    leg: craft_showcase.tile_leg_src,
+    featured: craft_showcase.tile_featured_src,
+  };
 
   return (
     <section className="overflow-x-clip bg-background px-5 py-10 md:px-10 md:py-12 lg:px-16">
@@ -120,11 +122,10 @@ export function CraftMaterialsShowcaseSection() {
             />
             <div className="absolute inset-x-0 bottom-0 p-5 md:p-7 lg:p-8">
               <h3 className="max-w-md font-condensed text-[1.15rem] font-semibold uppercase leading-snug tracking-[0.04em] text-white md:text-[1.35rem]">
-                Your Vision, Our Craft: Bespoke Commissions.
+                {craft_showcase.cta_title}
               </h3>
               <p className="mt-2 max-w-sm font-hero text-[0.88rem] font-light leading-relaxed text-white/80 md:text-[0.95rem]">
-                Custom-designed creations made to mark your space - form,
-                finish, and fit.
+                {craft_showcase.cta_body}
               </p>
               <motion.div
                 whileHover={reduceMotion ? undefined : { scale: 1.03 }}
@@ -135,7 +136,7 @@ export function CraftMaterialsShowcaseSection() {
                   href="/contact"
                   className="inline-flex rounded-full bg-primary px-6 py-3 font-condensed text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-secondary md:px-7 md:text-[0.8rem]"
                 >
-                  Consult With Us
+                  {craft_showcase.cta_label}
                 </Link>
               </motion.div>
             </div>

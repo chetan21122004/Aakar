@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { ProductImageSwitcher } from "@/components/product-image-switcher";
 import Link from "next/link";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 import { useRef } from "react";
 import {
   motion,
@@ -25,49 +27,36 @@ import {
   StaggerItem,
 } from "@/components/motion/scroll-motion";
 
-const journeys = [
+const JOURNEY_META = [
   {
     title: "Premium Furniture",
     href: "/shop",
-    image: "/catalog/still-mandu-dining-table.webp",
     alt: "Still Mandu dining table in an architectural interior",
+    imageKey: "journey_premium_src" as const,
   },
   {
     title: "Modular Homes",
     href: "/the-console",
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1600&auto=format&fit=crop",
     alt: "Contemporary modular home with wood cladding",
+    imageKey: "journey_modular_src" as const,
   },
 ] as const;
 
-const materials = [
-  {
-    name: "Sandstone",
-    image: "/images/featured/material-stone.jpg",
-  },
-  {
-    name: "Aged Wood",
-    image: "/images/featured/material-wood.jpg",
-  },
-  {
-    name: "Linen Ash",
-    image: "/images/featured/material-linen.jpg",
-  },
-  {
-    name: "Metal Accent",
-    image: "/images/featured/material-metal.jpg",
-  },
+const MATERIAL_META = [
+  { name: "Sandstone", imageKey: "material_stone_src" as const },
+  { name: "Aged Wood", imageKey: "material_wood_src" as const },
+  { name: "Linen Ash", imageKey: "material_linen_src" as const },
+  { name: "Metal Accent", imageKey: "material_metal_src" as const },
 ] as const;
 
-const gallery = [
+const GALLERY_META = [
   {
-    src: "/images/featured/arch-palace.jpg",
+    imageKey: "gallery_arch_src" as const,
     alt: "Mandu palace arches rising above the horizon",
     className: "aspect-[4/5]",
   },
   {
-    src: "/images/featured/palace-water.jpg",
+    imageKey: "gallery_water_src" as const,
     alt: "Historic hill fort reflected above still water channels",
     className: "aspect-[4/5]",
   },
@@ -176,11 +165,18 @@ function ArchElevationSketch({ className }: { className?: string }) {
   );
 }
 
+type JourneyItem = {
+  title: string
+  href: string
+  image: string
+  alt: string
+}
+
 function JourneyCard({
   item,
   style,
 }: {
-  item: (typeof journeys)[number];
+  item: JourneyItem;
   style?: MotionStyle;
 }) {
   return (
@@ -190,7 +186,7 @@ function JourneyCard({
         className="group relative block aspect-[5/4] overflow-hidden rounded-[1.75rem] shadow-[0_18px_40px_-28px_rgba(48,42,38,0.45)] md:aspect-[16/11] md:rounded-[2rem]"
       >
         <Image
-          src={item.image}
+          src={resolveProductImageSrc(item.image)}
           alt={item.alt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
@@ -214,6 +210,13 @@ function JourneyCard({
 }
 
 function JourneySplit() {
+  const { craft_details } = useHomeContent();
+  const journeys: JourneyItem[] = JOURNEY_META.map((meta) => ({
+    title: meta.title,
+    href: meta.href,
+    alt: meta.alt,
+    image: craft_details[meta.imageKey],
+  }));
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -387,6 +390,16 @@ function FeaturedProductCard({ product }: { product: CatalogProduct }) {
 }
 
 export function CraftDetailsSection({ products = catalogProducts }: { products?: CatalogProduct[] }) {
+  const { craft_details } = useHomeContent();
+  const materials = MATERIAL_META.map((m) => ({
+    name: m.name,
+    image: craft_details[m.imageKey],
+  }));
+  const gallery = GALLERY_META.map((g) => ({
+    src: craft_details[g.imageKey],
+    alt: g.alt,
+    className: g.className,
+  }));
   const featured = FEATURED_SLUGS.map((slug) =>
     products.find((p) => p.slug === slug)
   ).filter(Boolean) as CatalogProduct[];
@@ -397,7 +410,7 @@ export function CraftDetailsSection({ products = catalogProducts }: { products?:
 
       {/* Featured Furniture - Echoes of Mandu */}
       <FadeInUp>
-        <h2 className={SECTION_HEADING}>Echoes of Mandu</h2>
+        <h2 className={SECTION_HEADING}>{craft_details.title}</h2>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-6 xl:gap-8">
           {/* Left: copy + sketches */}
@@ -427,7 +440,7 @@ export function CraftDetailsSection({ products = catalogProducts }: { products?:
                 <div key={m.name} className="flex flex-col items-center gap-2.5">
                   <span className="relative h-[4.35rem] w-[4.35rem] overflow-hidden rounded-full border border-ink/10 shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] md:h-[4.85rem] md:w-[4.85rem]">
                     <Image
-                      src={m.image}
+                      src={resolveProductImageSrc(m.image)}
                       alt=""
                       fill
                       sizes="78px"
@@ -453,7 +466,7 @@ export function CraftDetailsSection({ products = catalogProducts }: { products?:
                 className={`group relative overflow-hidden rounded-[1.5rem] md:rounded-[1.85rem] ${shot.className}`}
               >
                 <Image
-                  src={shot.src}
+                  src={resolveProductImageSrc(shot.src)}
                   alt={shot.alt}
                   fill
                   sizes="(max-width: 768px) 50vw, 28vw"

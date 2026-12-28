@@ -9,12 +9,15 @@ import { JournalVoicesSection } from "@/components/sections/journal-voices-secti
 import { RecentlyViewedSection } from "@/components/sections/recently-viewed-section";
 import { EnquiryCurveSection } from "@/components/sections/enquiry-curve-section";
 import { FooterSection } from "@/components/sections/footer-section";
+import { HomeContentProvider } from "@/components/home-content-context";
 import { getCatalogProducts } from "@/lib/catalog";
+import { getHomeContent } from "@/lib/home-content";
 
 export default async function Home() {
-  const products = await getCatalogProducts();
+  const [products, content] = await Promise.all([getCatalogProducts(), getHomeContent()]);
 
   return (
+    <HomeContentProvider content={content}>
     <main className="min-h-screen bg-background">
       <Header />
       <HeroSection />
@@ -28,5 +31,6 @@ export default async function Home() {
       <EnquiryCurveSection />
       <FooterSection />
     </main>
+    </HomeContentProvider>
   );
 }

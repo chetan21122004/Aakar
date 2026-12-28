@@ -4,6 +4,11 @@ import { AUTH_COOKIE, parseAuthCookie } from "@/lib/auth-session"
 import { supabaseAuthCookieOptions } from "@/lib/supabase/auth-cookies"
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  if (pathname.startsWith("/preview")) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(

@@ -10,6 +10,7 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/motion/scroll-motion";
+import { useHomeContent } from "@/components/home-content-context";
 const categoryLabels: Record<string, string> = {
   consoles: "Consoles",
   "dining-tables": "Dining",
@@ -34,13 +35,14 @@ type ShopByCategorySectionProps = {
 };
 
 export function ShopByCategorySection({ products = newArrivalsFallback }: ShopByCategorySectionProps) {
+  const { shop } = useHomeContent();
   const newArrivals = products.slice(0, 5);
 
   return (
     <section className="bg-background px-5 py-10 md:px-10 md:py-12 lg:px-16">
       <FadeInUp className="mb-8 md:mb-10">
         <h2 className="mb-5 text-center font-condensed text-[1.35rem] font-semibold uppercase tracking-[0.12em] text-ink md:mb-6 md:text-[1.65rem] md:tracking-[0.14em]">
-          Shop by Furniture Category
+          {shop.category_heading}
         </h2>
 
         <StaggerContainer
@@ -73,7 +75,7 @@ export function ShopByCategorySection({ products = newArrivalsFallback }: ShopBy
 
       <FadeInUp>
         <h2 className="mb-5 text-center font-condensed text-[1.35rem] font-semibold uppercase tracking-[0.12em] text-ink md:mb-6 md:text-[1.65rem] md:tracking-[0.14em]">
-          New Arrivals
+          {shop.new_arrivals_heading}
         </h2>
 
         <StaggerContainer

@@ -2,15 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-
-const heroImage = {
-  src: "/images/hero/hero-objects-spaces.png",
-  alt: "Stone arched courtyard with a circular craft table at center",
-} as const;
-
-const HERO_VIDEO = "/images/hero/hero_bg.mp4";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 
 export function HeroSection() {
+  const { hero } = useHomeContent();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -91,8 +87,8 @@ export function HeroSection() {
     <section className="relative h-[100svh] min-h-[560px] overflow-hidden">
       <div className="absolute inset-0">
         <Image
-          src={heroImage.src}
-          alt={heroImage.alt}
+          src={resolveProductImageSrc(hero.poster_src)}
+          alt={hero.poster_alt}
           fill
           priority
           quality={95}
@@ -105,7 +101,7 @@ export function HeroSection() {
             className={`pointer-events-none absolute inset-0 h-full w-full origin-center scale-[1.25] object-cover object-center transition-opacity duration-[1800ms] ease-in-out ${
               videoReady ? "opacity-100" : "opacity-0"
             }`}
-            src={HERO_VIDEO}
+            src={resolveProductImageSrc(hero.video_src)}
             muted
             loop
             playsInline
@@ -127,10 +123,10 @@ export function HeroSection() {
           }`}
         >
           <h1 className="whitespace-nowrap font-display text-[clamp(1.5rem,4.2vw,2.85rem)] font-normal leading-[1.05] tracking-[-0.015em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-            Objects. Spaces. Stories.
+            {hero.title}
           </h1>
           <p className="mt-2 font-hero text-[clamp(0.8rem,1.15vw,0.95rem)] font-light leading-snug tracking-[0.01em] text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] md:mt-2.5">
-            Contemporary Form. Rooted in Craft.
+            {hero.subtitle}
           </p>
         </div>
       </div>

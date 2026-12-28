@@ -9,9 +9,9 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Aakar Woodcraft | Custom Wooden Furniture for Modern Indian Homes',
   description: 'Handcrafted custom wooden furniture, artistic collections, and made-to-order pieces for modern Indian homes.',
-  generator: 'v0.app',
   icons: {
-    icon: '/icon.svg',
+    icon: '/aakar_mark.png',
+    apple: '/aakar_mark.png',
   },
 }
 

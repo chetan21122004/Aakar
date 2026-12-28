@@ -17,16 +17,8 @@ type ShopFilter =
   | { type: "collection"; slug: string; label: string }
   | { type: "category"; slug: string; label: string }
 
-function buildFilters(products: CatalogProduct[], collections?: ShopCollection[]): ShopFilter[] {
+function buildCategoryFilters(products: CatalogProduct[]): ShopFilter[] {
   const filters: ShopFilter[] = [{ type: "all", slug: "all", label: "All" }]
-
-  for (const collection of collections ?? []) {
-    const count = products.filter((product) => collection.productSlugs.includes(product.slug)).length
-    if (count > 0) {
-      filters.push({ type: "collection", slug: collection.slug, label: collection.name })
-    }
-  }
-
   const categories = new Map<string, string>()
   for (const product of products) {
     if (!product.categorySlug) continue
@@ -36,8 +28,22 @@ function buildFilters(products: CatalogProduct[], collections?: ShopCollection[]
     .sort((a, b) => a[1].localeCompare(b[1]))
     .map(([slug, label]) => ({ type: "category" as const, slug, label }))
   filters.push(...categoryFilters)
-
   return filters
+}
+
+function buildCollectionFilters(products: CatalogProduct[], collections?: ShopCollection[]): ShopFilter[] {
+  const filters: ShopFilter[] = []
+  for (const collection of collections ?? []) {
+    const count = products.filter((product) => collection.productSlugs.includes(product.slug)).length
+    if (count > 0) {
+      filters.push({ type: "collection", slug: collection.slug, label: collection.name })
+    }
+  }
+  return filters
+}
+
+function allShopFilters(categoryFilters: ShopFilter[], collectionFilters: ShopFilter[]) {
+  return [...categoryFilters, ...collectionFilters]
 }
 
 function resolveInitialFilter(
@@ -124,7 +130,12 @@ export function ShopGrid({
 }: ShopGridProps) {
   const router = useRouter()
   const pathname = usePathname()
-  const filters = useMemo(() => buildFilters(products, collections), [products, collections])
+  const categoryFilters = useMemo(() => buildCategoryFilters(products), [products])
+  const collectionFilters = useMemo(() => buildCollectionFilters(products, collections), [products, collections])
+  const filters = useMemo(
+    () => allShopFilters(categoryFilters, collectionFilters),
+    [categoryFilters, collectionFilters]
+  )
   const startingKey = resolveInitialFilter(filters, initialCollection, initialCategory)
   const [activeKey, setActiveKey] = useState(startingKey)
   const [search, setSearch] = useState(initialQuery ?? "")
@@ -188,24 +199,60 @@ export function ShopGrid({
             </label>
           </div>
 
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-            {filters.map((filter) => {
-              const key = filter.type === "all" ? "all" : `${filter.type}:${filter.slug}`
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setActiveKey(key)}
-                  className={`shrink-0 cursor-pointer rounded-full px-3.5 py-2 font-sans !text-[13px] font-medium !normal-case !tracking-normal transition-colors duration-200 touch-manipulation ${
-                    activeKey === key
-                      ? "bg-[#302A26] text-white"
-                      : "bg-[#F3EDE4] text-[#5C524A] hover:bg-[#E7E0D8] hover:text-[#1F1A17]"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              )
-            })}
+          <div className="flex flex-col gap-2.5">
+            {categoryFilters.length > 1 ? (
+              <div className="flex flex-col gap-1.5">
+                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8A7E74]">
+                  Category
+                </p>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+                  {categoryFilters.map((filter) => {
+                    const key = filter.type === "all" ? "all" : `${filter.type}:${filter.slug}`
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveKey(key)}
+                        className={`shrink-0 cursor-pointer rounded-full px-3.5 py-2 font-sans !text-[13px] font-medium !normal-case !tracking-normal transition-colors duration-200 touch-manipulation ${
+                          activeKey === key
+                            ? "bg-[#302A26] text-white"
+                            : "bg-[#F3EDE4] text-[#5C524A] hover:bg-[#E7E0D8] hover:text-[#1F1A17]"
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
+            {collectionFilters.length > 0 ? (
+              <div className="flex flex-col gap-1.5">
+                <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8A7E74]">
+                  Collection
+                </p>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+                  {collectionFilters.map((filter) => {
+                    const key = `${filter.type}:${filter.slug}`
+                    const selected = activeKey === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActiveKey(selected ? "all" : key)}
+                        className={`shrink-0 cursor-pointer rounded-full px-3.5 py-2 font-sans !text-[13px] font-medium !normal-case !tracking-normal transition-colors duration-200 touch-manipulation ${
+                          selected
+                            ? "bg-[#6B5344] text-white"
+                            : "border border-[#E0D5C8] bg-white text-[#5C524A] hover:border-[#C9BFB4] hover:text-[#1F1A17]"
+                        }`}
+                      >
+                        {filter.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

@@ -9,12 +9,13 @@ import {
   useTransform,
 } from "framer-motion";
 import { useRef } from "react";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const CTA_BG = "/images/cta/materials-banner.png";
-
 export function EnquiryCurveSection() {
+  const { enquiry } = useHomeContent();
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -42,7 +43,7 @@ export function EnquiryCurveSection() {
         <div className="relative min-h-[280px] md:min-h-[300px] lg:min-h-[320px]">
           <motion.div className="absolute inset-0" style={{ scale: bgScale }}>
             <Image
-              src={CTA_BG}
+              src={resolveProductImageSrc(enquiry.background_src)}
               alt="Carved wood, linen, and stone material study"
               fill
               sizes="100vw"
@@ -65,11 +66,10 @@ export function EnquiryCurveSection() {
             {/* Left - over carved wood */}
             <div className="flex flex-col justify-center md:max-w-[22rem]">
               <h2 className="font-condensed text-[1.75rem] font-semibold uppercase tracking-[0.1em] text-white md:text-[2rem] md:tracking-[0.12em] lg:text-[2.25rem]">
-                Furniture Enquiry
+                {enquiry.furniture_title}
               </h2>
               <p className="mt-3 max-w-[18rem] font-hero text-[1.02rem] font-light leading-relaxed text-white/90 md:text-[1.08rem]">
-                Share dimensions, finish preferences, and timeline - we&apos;ll
-                craft a tailored quote for your piece.
+                {enquiry.furniture_body}
               </p>
               <motion.div
                 whileHover={reduceMotion ? undefined : { scale: 1.04 }}
@@ -80,7 +80,7 @@ export function EnquiryCurveSection() {
                   href="/contact?source=contact#enquiry"
                   className="inline-flex rounded-full bg-background px-7 py-3 font-condensed text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.2)] transition-opacity hover:opacity-95 md:text-[0.82rem]"
                 >
-                  Furniture Enquiry
+                  {enquiry.furniture_cta}
                 </Link>
               </motion.div>
             </div>
@@ -88,11 +88,10 @@ export function EnquiryCurveSection() {
             {/* Right - over linen */}
             <div className="flex flex-col justify-center md:ml-auto md:max-w-[22rem] md:text-right">
               <h2 className="font-condensed text-[1.75rem] font-semibold uppercase tracking-[0.1em] text-foreground md:text-[2rem] md:tracking-[0.12em] lg:text-[2.25rem]">
-                Home Consultation
+                {enquiry.consultation_title}
               </h2>
               <p className="mt-3 max-w-[18rem] font-hero text-[1.02rem] font-light leading-relaxed text-foreground/80 md:ml-auto md:text-[1.08rem]">
-                Plan rooms end-to-end with material guidance, layouts, and
-                made-to-order furniture for your space.
+                {enquiry.consultation_body}
               </p>
               <motion.div
                 whileHover={reduceMotion ? undefined : { scale: 1.04 }}
@@ -103,7 +102,7 @@ export function EnquiryCurveSection() {
                   href="/contact?source=consultation#enquiry"
                   className="inline-flex rounded-full bg-primary px-7 py-3 font-condensed text-[0.78rem] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_8px_24px_rgba(168,111,71,0.35)] transition-colors hover:bg-secondary md:text-[0.82rem]"
                 >
-                  Home Consultation
+                  {enquiry.consultation_cta}
                 </Link>
               </motion.div>
             </div>

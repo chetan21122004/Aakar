@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { contactInfo } from "@/lib/data";
 import { FadeInUp } from "@/components/motion/scroll-motion";
+import { useHomeContent } from "@/components/home-content-context";
 
 const linkGroups = [
   {
@@ -73,6 +74,7 @@ function ArchLine({ className }: { className?: string }) {
 }
 
 export function FooterSection() {
+  const { footer } = useHomeContent();
   return (
     <footer className="bg-[#F6EFE5] text-[#302A26]">
       {/* Statement */}
@@ -82,14 +84,14 @@ export function FooterSection() {
             <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
                 <p className="font-condensed text-[0.72rem] font-semibold uppercase tracking-[0.28em] text-[#A86F47]">
-                  Aakar Woodcraft
+                  {footer.eyebrow}
                 </p>
                 <h2 className="mt-3 font-display text-[clamp(2.25rem,6vw,4.5rem)] font-light leading-[1.02] tracking-[-0.03em] text-[#302A26]">
-                  Objects. Spaces. Stories.
+                  {footer.title}
                 </h2>
               </div>
               <p className="max-w-sm font-hero text-[1rem] font-light leading-relaxed text-[#302A26]/75 lg:pb-2 lg:text-right">
-                Contemporary wooden furniture and modular spaces - designed in India, shaped by hand.
+                {footer.tagline}
               </p>
             </div>
             <ArchLine className="mt-10 h-10 w-full max-w-md text-[#76513D]/35 md:mt-12" />

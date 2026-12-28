@@ -16,31 +16,19 @@ import {
   useReducedMotion,
   type Variants,
 } from "framer-motion";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const SECTION_HEADING =
   "mb-5 text-center font-condensed text-[1.35rem] font-semibold uppercase tracking-[0.12em] text-ink md:mb-6 md:text-[1.65rem] md:tracking-[0.14em]";
 
-const stories = [
-  {
-    title: "The Art of Teak",
-    href: "/craft-materials",
-    image: "/images/craft/detail.jpg",
-    alt: "Curved teak wood furniture detail",
-  },
-  {
-    title: "Designing for Wellness",
-    href: "/about",
-    image: "/images/craft/featured.jpg",
-    alt: "Calm living space with crafted wood furniture",
-  },
-  {
-    title: "Studio Visits: Our Artisans",
-    href: "/craft-materials",
-    image: "/images/craft/process.jpg",
-    alt: "Artisan hands working wood in the studio",
-  },
+const STORY_LINKS = ["/craft-materials", "/about", "/craft-materials"] as const;
+const STORY_ALTS = [
+  "Curved teak wood furniture detail",
+  "Calm living space with crafted wood furniture",
+  "Artisan hands working wood in the studio",
 ] as const;
 
 const voiceSets = [
@@ -115,9 +103,34 @@ const cardVariants: Variants = {
 };
 
 export function JournalVoicesSection() {
+  const { journal } = useHomeContent();
   const reduceMotion = useReducedMotion();
   const [voiceIndex, setVoiceIndex] = useState(0);
-  const voices = voiceSets[voiceIndex];
+  const stories = [
+    {
+      title: journal.story_1_title,
+      href: STORY_LINKS[0],
+      image: journal.story_1_src,
+      alt: STORY_ALTS[0],
+    },
+    {
+      title: journal.story_2_title,
+      href: STORY_LINKS[1],
+      image: journal.story_2_src,
+      alt: STORY_ALTS[1],
+    },
+    {
+      title: journal.story_3_title,
+      href: STORY_LINKS[2],
+      image: journal.story_3_src,
+      alt: STORY_ALTS[2],
+    },
+  ];
+  const portraitOverrides = [journal.voice_1_src, journal.voice_2_src, journal.voice_3_src];
+  const voices = voiceSets[voiceIndex].map((voice, index) => ({
+    ...voice,
+    image: portraitOverrides[index] || voice.image,
+  }));
 
   const nextVoices = () => {
     setVoiceIndex((i) => (i + 1) % voiceSets.length);
@@ -133,7 +146,7 @@ export function JournalVoicesSection() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease }}
         >
-          <h2 className={SECTION_HEADING}>Journal / Stories</h2>
+          <h2 className={SECTION_HEADING}>{journal.stories_title}</h2>
         </motion.div>
 
         <motion.div
@@ -150,7 +163,7 @@ export function JournalVoicesSection() {
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[1.35rem] bg-background md:rounded-[1.5rem]">
                   <Image
-                    src={story.image}
+                    src={resolveProductImageSrc(story.image)}
                     alt={story.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, 33vw"
@@ -194,7 +207,7 @@ export function JournalVoicesSection() {
           transition={{ duration: 0.8, ease }}
         >
           <div className="relative overflow-hidden rounded-[2rem] bg-stone px-6 py-10 md:rounded-[2.5rem] md:px-12 md:py-12 lg:px-16">
-            <h2 className={SECTION_HEADING}>Testimonials</h2>
+            <h2 className={SECTION_HEADING}>{journal.testimonials_title}</h2>
 
             <div className="relative">
               <AnimatePresence mode="wait">
@@ -214,7 +227,7 @@ export function JournalVoicesSection() {
                       <footer className="mt-5 flex items-center gap-3">
                         <span className="relative h-11 w-11 overflow-hidden rounded-full border border-ink/10">
                           <Image
-                            src={v.image}
+                            src={resolveProductImageSrc(v.image)}
                             alt=""
                             fill
                             sizes="44px"

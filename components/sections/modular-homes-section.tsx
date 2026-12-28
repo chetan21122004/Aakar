@@ -20,6 +20,8 @@ import {
   useTransform,
   type Variants,
 } from "framer-motion";
+import { useHomeContent } from "@/components/home-content-context";
+import { resolveProductImageSrc } from "@/lib/media";
 
 const steps = [
   {
@@ -73,19 +75,19 @@ const tradePerks = [
   "Material Management",
 ] as const;
 
-const partnerImages = [
+const PARTNER_IMAGE_META = [
   {
-    src: "/images/trade/blueprints.jpg",
+    key: "partner_blueprints_src" as const,
     alt: "Architect reviewing blueprints and sketches at a worktable",
     className: "col-span-2 aspect-[2/1]",
   },
   {
-    src: "/images/trade/meeting.jpg",
+    key: "partner_meeting_src" as const,
     alt: "Design team meeting in a modern studio",
     className: "aspect-[4/3]",
   },
   {
-    src: "/images/trade/floorplans.jpg",
+    key: "partner_floorplans_src" as const,
     alt: "Hands drawing detailed architectural floor plans",
     className: "aspect-[4/3]",
   },
@@ -199,6 +201,12 @@ function ProcessStep({
 }
 
 export function ModularHomesSection() {
+  const { modular_homes } = useHomeContent();
+  const partnerImages = PARTNER_IMAGE_META.map((img) => ({
+    src: modular_homes[img.key],
+    alt: img.alt,
+    className: img.className,
+  }));
   const sectionRef = useRef<HTMLElement>(null);
   const processRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -241,7 +249,7 @@ export function ModularHomesSection() {
             animate={processInView ? "visible" : "hidden"}
             variants={headingVariants}
           >
-            <h2 className={SECTION_HEADING}>How Modular Homes Work</h2>
+            <h2 className={SECTION_HEADING}>{modular_homes.title}</h2>
           </motion.div>
 
           <motion.ol
@@ -298,7 +306,7 @@ export function ModularHomesSection() {
                   className={`relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] ${img.className}`}
                 >
                   <Image
-                    src={img.src}
+                    src={resolveProductImageSrc(img.src)}
                     alt={img.alt}
                     fill
                     sizes="(max-width: 1024px) 50vw, 25vw"
@@ -367,7 +375,7 @@ export function ModularHomesSection() {
               className="group relative flex h-full min-h-[480px] flex-col overflow-hidden"
             >
               <Image
-                src="/images/see-in-your-space/visualize-in-space.png"
+                src={resolveProductImageSrc(modular_homes.visualize_src)}
                 alt="Hand holding a phone previewing furniture in a living room"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
